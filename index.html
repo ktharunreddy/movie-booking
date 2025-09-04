@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show Time - Movie Ticket Booking</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a0000 0%, #330000 25%, #000000 50%, #220000 75%, #0a0000 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 25%, #990000 50%, #660000 75%, #330000 100%);
+            box-shadow: 0 8px 32px rgba(255, 0, 0, 0.3);
+        }
+        
+        .card {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d0000 100%);
+            border: 1px solid #ff0000;
+            box-shadow: 0 10px 40px rgba(255, 0, 0, 0.2);
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #cc0000 0%, #990000 100%) !important;
+            border-bottom: 2px solid #ff0000;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            transition: all 0.4s ease;
+            box-shadow: 0 15px 50px rgba(255, 0, 0, 0.4);
+            border-color: #ff3333;
+        }
+        
+        .seat {
+            width: 35px;
+            height: 35px;
+            margin: 3px;
+            border-radius: 8px;
+            border: 2px solid #ff0000;
+            background: linear-gradient(145deg, #2d0000, #1a0000);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #ff6666;
+            transition: all 0.3s ease;
+        }
+        
+        .seat.available:hover {
+            background: linear-gradient(145deg, #ff3333, #cc0000);
+            border-color: #ff0000;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+        
+        .seat.selected {
+            background: linear-gradient(145deg, #00ff00, #00cc00);
+            border-color: #00ff00;
+            color: #000000;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+        }
+        
+        .seat.booked {
+            background: linear-gradient(145deg, #666666, #333333);
+            border-color: #999999;
+            color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .screen {
+            background: linear-gradient(135deg, #ff0000 0%, #000000 100%);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 15px;
+            transform: perspective(200px) rotateX(-8deg);
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.4);
+            border: 2px solid #ff3333;
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 3px;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(145deg, #1a0000, #2d0000);
+            border-radius: 15px;
+            border: 1px solid #ff0000;
+        }
+        
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 25px;
+            margin: 0 5px;
+            background: linear-gradient(145deg, #2d0000, #1a0000);
+            color: #ff6666;
+            border: 1px solid #660000;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.4);
+            transform: scale(1.05);
+        }
+        
+        .step.completed {
+            background: linear-gradient(135deg, #00aa00, #008800);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 170, 0, 0.3);
+        }
+        
+        .movie-card {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.2);
+            background: linear-gradient(145deg, #2d0000, #1a0000);
+            border: 2px solid #660000;
+            transition: all 0.4s ease;
+        }
+        
+        .movie-card:hover {
+            box-shadow: 0 12px 35px rgba(255, 0, 0, 0.4);
+            border-color: #ff0000;
+        }
+        
+        .city-btn {
+            margin: 5px;
+            padding: 12px 25px;
+            border: 2px solid #ff0000;
+            border-radius: 30px;
+            background: linear-gradient(145deg, #2d0000, #1a0000);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            color: #ff6666;
+            font-weight: 600;
+        }
+        
+        .city-btn:hover, .city-btn.selected {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+            border-color: #ff3333;
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .form-control {
+            background: linear-gradient(145deg, #2d0000, #1a0000);
+            border: 2px solid #660000;
+            color: #ffffff;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            background: linear-gradient(145deg, #330000, #2d0000);
+            border-color: #ff0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+            color: #ffffff;
+        }
+        
+        .form-control::placeholder {
+            color: #ff6666;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ff3333, #ff0000);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.5);
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid #ff0000;
+            color: #ff6666;
+            background: linear-gradient(145deg, #2d0000, #1a0000);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+            border-color: #ff3333;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #00aa00, #008800);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 170, 0, 0.3);
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #00cc00, #00aa00);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 170, 0, 0.5);
+        }
+        
+        .language-btn {
+            transition: all 0.4s ease;
+            border: 2px solid #ff0000 !important;
+            background: linear-gradient(145deg, #2d0000, #1a0000) !important;
+            color: #ff6666 !important;
+        }
+        
+        .language-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.3);
+        }
+        
+        .alert-info {
+            background: linear-gradient(145deg, #001133, #002244);
+            border: 1px solid #0066cc;
+            color: #66ccff;
+        }
+        
+        .alert-success {
+            background: linear-gradient(145deg, #003300, #004400);
+            border: 1px solid #00aa00;
+            color: #66ff66;
+        }
+        
+        .bg-light {
+            background: linear-gradient(145deg, #2d0000, #1a0000) !important;
+            border: 1px solid #660000;
+        }
+        
+        .badge {
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        
+        .badge.bg-success {
+            background: linear-gradient(135deg, #00aa00, #008800) !important;
+        }
+        
+        .badge.bg-warning {
+            background: linear-gradient(135deg, #ffaa00, #ff8800) !important;
+            color: #000000;
+        }
+        
+        .form-check-input:checked {
+            background-color: #ff0000;
+            border-color: #ff0000;
+        }
+        
+        .form-check-input {
+            border: 2px solid #660000;
+            background-color: #2d0000;
+        }
+        
+        .form-check-label {
+            color: #ff6666;
+            font-weight: 500;
+        }
+        
+        .navbar {
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.3);
+        }
+        
+        .text-muted {
+            color: #ff9999 !important;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            color: #ffffff;
+            font-weight: 700;
+        }
+        
+        .card-title {
+            color: #ff3333;
+        }
+        
+        .card-body {
+            background: linear-gradient(145deg, rgba(26, 0, 0, 0.9), rgba(45, 0, 0, 0.9));
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a0000;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ff3333, #ff0000);
+        }
+        
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <nav class="navbar navbar-expand-lg gradient-bg text-white">
+        <div class="container">
+            <h1 class="navbar-brand text-white mb-0">🎬 Show Time</h1>
+            <span class="navbar-text text-white">Book Your Movie Experience</span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" id="step1">1. Login Details</div>
+            <div class="step" id="step2">2. Select City</div>
+            <div class="step" id="step3">3. Language</div>
+            <div class="step" id="step4">4. Choose Movie</div>
+            <div class="step" id="step5">5. Theater</div>
+            <div class="step" id="step6">6. Select Seats</div>
+            <div class="step" id="step7">7. Booking Info</div>
+            <div class="step" id="step8">8. Payment</div>
+        </div>
+
+        <!-- Step 1: Login Details -->
+        <div id="loginForm" class="card shadow-lg">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Welcome to Show Time</h3>
+            </div>
+            <div class="card-body">
+                <form id="customerForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="firstName" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="lastName" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Mobile Number *</label>
+                                <input type="tel" class="form-control" id="mobile" required>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Continue</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Step 2: City Selection -->
+        <div id="citySelection" class="card shadow-lg" style="display: none;">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Select Your City</h3>
+            </div>
+            <div class="card-body">
+                <h5 class="mb-3">Popular Cities</h5>
+                <div class="mb-4">
+                    <button class="city-btn" onclick="selectCity('Hyderabad')">Hyderabad</button>
+                    <button class="city-btn" onclick="selectCity('Mumbai')">Mumbai</button>
+                    <button class="city-btn" onclick="selectCity('Delhi')">Delhi</button>
+                    <button class="city-btn" onclick="selectCity('Bengaluru')">Bengaluru</button>
+                    <button class="city-btn" onclick="selectCity('Pune')">Pune</button>
+                    <button class="city-btn" onclick="selectCity('Kolkata')">Kolkata</button>
+                </div>
+                
+                <h5 class="mb-3">All Other Cities</h5>
+                <div class="row">
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Chennai')">Chennai</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Ahmedabad')">Ahmedabad</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Jaipur')">Jaipur</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Lucknow')">Lucknow</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Kochi')">Kochi</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Coimbatore')">Coimbatore</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Nagpur')">Nagpur</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Indore')">Indore</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Bhopal')">Bhopal</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Chandigarh')">Chandigarh</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Mysore')">Mysore</button></div>
+                    <div class="col-md-3 mb-2"><button class="city-btn w-100" onclick="selectCity('Thiruvananthapuram')">Thiruvananthapuram</button></div>
+                </div>
+                <button id="cityNextBtn" class="btn btn-primary btn-lg w-100 mt-3" style="display: none;" onclick="goToLanguageSelection()">Continue</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Language Selection -->
+        <div id="languageSelection" class="card shadow-lg" style="display: none;">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Select Movie Language</h3>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-2 col-6">
+                        <button class="btn btn-outline-primary w-100 h-100 language-btn" onclick="selectLanguage('Telugu')">
+                            <div class="p-3">
+                                <h5>తెలుగు</h5>
+                                <small>Telugu</small>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <button class="btn btn-outline-primary w-100 h-100 language-btn" onclick="selectLanguage('Hindi')">
+                            <div class="p-3">
+                                <h5>हिंदी</h5>
+                                <small>Hindi</small>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <button class="btn btn-outline-primary w-100 h-100 language-btn" onclick="selectLanguage('English')">
+                            <div class="p-3">
+                                <h5>English</h5>
+                                <small>English</small>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <button class="btn btn-outline-primary w-100 h-100 language-btn" onclick="selectLanguage('Kannada')">
+                            <div class="p-3">
+                                <h5>ಕನ್ನಡ</h5>
+                                <small>Kannada</small>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <button class="btn btn-outline-primary w-100 h-100 language-btn" onclick="selectLanguage('Malayalam')">
+                            <div class="p-3">
+                                <h5>മലയാളം</h5>
+                                <small>Malayalam</small>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <button id="languageNextBtn" class="btn btn-primary btn-lg w-100 mt-3" style="display: none;" onclick="goToMovieSelection()">Continue</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Movie Selection -->
+        <div id="movieSelection" class="card shadow-lg" style="display: none;">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Choose Your Movie</h3>
+            </div>
+            <div class="card-body">
+                <div class="row" id="movieList">
+                    <!-- Movies will be populated here -->
+                </div>
+                <button id="movieNextBtn" class="btn btn-primary btn-lg w-100 mt-3" style="display: none;" onclick="goToTheaterSelection()">Continue</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Theater Selection -->
+        <div id="theaterSelection" class="card shadow-lg" style="display: none;">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Select Theater</h3>
+            </div>
+            <div class="card-body">
+                <div class="row" id="theaterList">
+                    <!-- Theaters will be populated here -->
+                </div>
+                <button id="theaterNextBtn" class="btn btn-primary btn-lg w-100 mt-3" style="display: none;" onclick="goToSeatSelection()">Continue</button>
+            </div>
+        </div>
+
+        <!-- Step 6: Seat Selection -->
+        <div id="seatSelection" class="card shadow-lg" style="display: none;">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Select Your Seats</h3>
+            </div>
+            <div class="card-body">
+                <div class="screen">SCREEN</div>
+                <div id="seatMap" class="text-center mb-4">
+                    <!-- Seat map will be generated here -->
+                </div>
+                <div class="row mb-3">
+                    <div class="col-4 text-center">
+                        <span class="seat available"></span> Available
+                    </div>
+                    <div class="col-4 text-center">
+                        <span class="seat selected"></span> Selected
+                    </div>
+                    <div class="col-4 text-center">
+                        <span class="seat booked"></span> Booked
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    Selected Seats: <span id="selectedSeats">None</span> | 
+                    Total: ₹<span id="seatTotal">0</span>
+                </div>
+                <button id="seatNextBtn" class="btn btn-primary btn-lg w-100" style="display: none;" onclick="goToBookingInfo()">Continue</button>
+            </div>
+        </div>
+
+        <!-- Step 7: Booking Information & Refreshments -->
+        <div id="bookingInfo" class="card shadow-lg" style="display: none;">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Booking Summary & Refreshments</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Booking Details</h5>
+                        <div id="bookingSummary"></div>
+                        
+                        <h5 class="mt-4">Add Refreshments</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="cocacola" value="60" onchange="calculateTotal()">
+                                    <label class="form-check-label" for="cocacola">
+                                        🥤 Coca Cola - ₹60
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="sandwich" value="80" onchange="calculateTotal()">
+                                    <label class="form-check-label" for="sandwich">
+                                        🥪 Sandwich - ₹80
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="combo" value="130" onchange="calculateTotal()">
+                                    <label class="form-check-label" for="combo">
+                                        🍿 Combo (Coca Cola + Sandwich) - ₹130 <span class="badge bg-success">Save ₹10</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <h5>Payment Summary</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <span>Ticket Cost:</span>
+                                    <span>₹<span id="ticketCost">0</span></span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Refreshments:</span>
+                                    <span>₹<span id="refreshmentCost">0</span></span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between h5">
+                                    <strong>Total Amount:</strong>
+                                    <strong>₹<span id="totalAmount">0</span></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button id="bookingNextBtn" class="btn btn-success btn-lg w-100 mt-3" onclick="goToPayment()">Proceed to Payment</button>
+            </div>
+        </div>
+
+        <!-- Step 8: Payment -->
+        <div id="paymentSection" class="card shadow-lg" style="display: none;">
+            <div class="card-header gradient-bg text-white">
+                <h3 class="mb-0">Payment</h3>
+            </div>
+            <div class="card-body">
+                <div id="paymentStep1">
+                    <h5>Enter Mobile Number for Payment</h5>
+                    <div class="mb-3">
+                        <input type="tel" class="form-control" id="paymentMobile" placeholder="Enter mobile number">
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100" onclick="sendPaymentLink()">Send Payment Link</button>
+                </div>
+                
+                <div id="paymentStep2" style="display: none;">
+                    <div class="alert alert-success">
+                        Payment link sent to your mobile number. Please complete the payment and enter transaction ID below.
+                    </div>
+                    <h5>Enter Transaction ID</h5>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="transactionId" placeholder="Enter transaction ID">
+                    </div>
+                    <button class="btn btn-success btn-lg w-100" onclick="completeBooking()">Complete Booking</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Confirmation -->
+        <div id="bookingConfirmation" class="card shadow-lg" style="display: none;">
+            <div class="card-header bg-success text-white">
+                <h3 class="mb-0">🎉 Booking Confirmed!</h3>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h2 class="text-success">Booking Number: <span id="bookingNumber"></span></h2>
+                </div>
+                <div id="finalBookingInfo"></div>
+                <button class="btn btn-primary btn-lg w-100 mt-3" onclick="downloadBooking()">📥 Download Booking Info</button>
+                <button class="btn btn-outline-primary btn-lg w-100 mt-2" onclick="startNewBooking()">Book Another Movie</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables to store booking data
+        let bookingData = {
+            customer: {},
+            city: '',
+            language: '',
+            movie: '',
+            theater: '',
+            seats: [],
+            refreshments: [],
+            totalAmount: 0
+        };
+
+        const movies = {
+            Telugu: [
+                {title: 'RRR', rating: '8.8/10', genre: 'Action, Drama'},
+                {title: 'Pushpa', rating: '7.6/10', genre: 'Action, Thriller'},
+                {title: 'Baahubali 2', rating: '8.7/10', genre: 'Epic, Drama'},
+                {title: 'Arjun Reddy', rating: '7.8/10', genre: 'Romance, Drama'},
+                {title: 'Majili', rating: '7.1/10', genre: 'Romance, Sports'}
+            ],
+            Hindi: [
+                {title: '3 Idiots', rating: '8.4/10', genre: 'Comedy, Drama'},
+                {title: 'Dangal', rating: '8.4/10', genre: 'Biography, Sport'},
+                {title: 'Zindagi Na Milegi Dobara', rating: '8.2/10', genre: 'Adventure, Comedy'},
+                {title: 'Gully Boy', rating: '7.9/10', genre: 'Drama, Music'},
+                {title: 'Article 15', rating: '8.1/10', genre: 'Crime, Drama'}
+            ],
+            English: [
+                {title: 'Avengers: Endgame', rating: '8.4/10', genre: 'Action, Adventure'},
+                {title: 'The Dark Knight', rating: '9.0/10', genre: 'Action, Crime'},
+                {title: 'Inception', rating: '8.8/10', genre: 'Action, Sci-Fi'},
+                {title: 'Interstellar', rating: '8.6/10', genre: 'Adventure, Drama'},
+                {title: 'Spider-Man: No Way Home', rating: '8.2/10', genre: 'Action, Adventure'}
+            ],
+            Kannada: [
+                {title: 'KGF Chapter 2', rating: '8.4/10', genre: 'Action, Drama'},
+                {title: 'Kantara', rating: '8.2/10', genre: 'Action, Drama'},
+                {title: 'Vikrant Rona', rating: '7.1/10', genre: 'Action, Adventure'},
+                {title: '777 Charlie', rating: '8.7/10', genre: 'Adventure, Comedy'},
+                {title: 'Garuda Gamana Vrishabha Vahana', rating: '8.1/10', genre: 'Action, Crime'}
+            ],
+            Malayalam: [
+                {title: 'Drishyam', rating: '8.6/10', genre: 'Crime, Drama'},
+                {title: 'Kumbakonam Gopals', rating: '7.8/10', genre: 'Comedy'},
+                {title: 'Minnal Murali', rating: '7.8/10', genre: 'Action, Adventure'},
+                {title: 'The Great Indian Kitchen', rating: '8.3/10', genre: 'Drama'},
+                {title: 'Jallikattu', rating: '7.1/10', genre: 'Action, Drama'}
+            ]
+        };
+
+        const theaters = [
+            'PVR Cinemas', 'INOX', 'Cinepolis', 'AMB Cinemas',
+            'Prasads IMAX', 'Forum Mall Multiplex', 'Asian Cinemas',
+            'Miraj Cinemas', 'Carnival Cinemas', 'SPI Cinemas'
+        ];
+
+        // Step 1: Customer Form
+        document.getElementById('customerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            bookingData.customer = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                mobile: document.getElementById('mobile').value
+            };
+            goToStep('citySelection', 2);
+        });
+
+        function goToStep(stepId, stepNumber) {
+            // Hide all steps
+            const steps = ['loginForm', 'citySelection', 'languageSelection', 'movieSelection', 
+                          'theaterSelection', 'seatSelection', 'bookingInfo', 'paymentSection', 'bookingConfirmation'];
+            steps.forEach(step => {
+                document.getElementById(step).style.display = 'none';
+            });
+            
+            // Show current step
+            document.getElementById(stepId).style.display = 'block';
+            
+            // Update step indicators
+            for (let i = 1; i <= 8; i++) {
+                const stepEl = document.getElementById('step' + i);
+                stepEl.classList.remove('active', 'completed');
+                if (i < stepNumber) {
+                    stepEl.classList.add('completed');
+                } else if (i === stepNumber) {
+                    stepEl.classList.add('active');
+                }
+            }
+        }
+
+        function selectCity(city) {
+            bookingData.city = city;
+            // Remove selection from all city buttons
+            document.querySelectorAll('.city-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            // Add selection to clicked button
+            event.target.classList.add('selected');
+            document.getElementById('cityNextBtn').style.display = 'block';
+        }
+
+        function goToLanguageSelection() {
+            goToStep('languageSelection', 3);
+        }
+
+        function selectLanguage(language) {
+            bookingData.language = language;
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline-primary');
+            });
+            event.target.classList.remove('btn-outline-primary');
+            event.target.classList.add('btn-primary');
+            document.getElementById('languageNextBtn').style.display = 'block';
+        }
+
+        function goToMovieSelection() {
+            const movieList = document.getElementById('movieList');
+            movieList.innerHTML = '';
+            
+            movies[bookingData.language].forEach((movie, index) => {
+                movieList.innerHTML += `
+                    <div class="col-md-4 mb-3">
+                        <div class="card movie-card card-hover" onclick="selectMovie('${movie.title}')">
+                            <div class="card-body">
+                                <h5 class="card-title">${movie.title}</h5>
+                                <p class="card-text">
+                                    <small class="text-muted">${movie.genre}</small><br>
+                                    <span class="badge bg-warning">${movie.rating}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            goToStep('movieSelection', 4);
+        }
+
+        function selectMovie(movie) {
+            bookingData.movie = movie;
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.style.border = 'none';
+            });
+            event.currentTarget.style.border = '3px solid #ff0000';
+            document.getElementById('movieNextBtn').style.display = 'block';
+        }
+
+        function goToTheaterSelection() {
+            const theaterList = document.getElementById('theaterList');
+            theaterList.innerHTML = '';
+            
+            theaters.forEach(theater => {
+                theaterList.innerHTML += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card card-hover" onclick="selectTheater('${theater}')">
+                            <div class="card-body">
+                                <h5 class="card-title">${theater}</h5>
+                                <p class="card-text">
+                                    <small class="text-muted">Multiple shows available</small><br>
+                                    <span class="badge bg-success">4.2★</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            goToStep('theaterSelection', 5);
+        }
+
+        function selectTheater(theater) {
+            bookingData.theater = theater;
+            document.querySelectorAll('#theaterList .card').forEach(card => {
+                card.style.border = 'none';
+            });
+            event.currentTarget.style.border = '3px solid #ff0000';
+            document.getElementById('theaterNextBtn').style.display = 'block';
+        }
+
+        function goToSeatSelection() {
+            generateSeatMap();
+            goToStep('seatSelection', 6);
+        }
+
+        function generateSeatMap() {
+            const seatMap = document.getElementById('seatMap');
+            seatMap.innerHTML = '';
+            
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            const seatsPerRow = 10;
+            
+            rows.forEach(row => {
+                let rowDiv = document.createElement('div');
+                rowDiv.className = 'mb-2';
+                rowDiv.innerHTML = `<strong>${row}</strong> `;
+                
+                for (let i = 1; i <= seatsPerRow; i++) {
+                    let seat = document.createElement('button');
+                    seat.className = 'seat available';
+                    seat.textContent = i;
+                    seat.id = row + i;
+                    
+                    // Randomly make some seats booked
+                    if (Math.random() < 0.2) {
+                        seat.classList.remove('available');
+                        seat.classList.add('booked');
+                    } else {
+                        seat.onclick = () => toggleSeat(row + i);
+                    }
+                    
+                    rowDiv.appendChild(seat);
+                }
+                
+                seatMap.appendChild(rowDiv);
+            });
+        }
+
+        function toggleSeat(seatId) {
+            const seat = document.getElementById(seatId);
+            if (seat.classList.contains('selected')) {
+                seat.classList.remove('selected');
+                seat.classList.add('available');
+                bookingData.seats = bookingData.seats.filter(s => s !== seatId);
+            } else {
+                seat.classList.remove('available');
+                seat.classList.add('selected');
+                bookingData.seats.push(seatId);
+            }
+            updateSeatInfo();
+        }
+
+        function updateSeatInfo() {
+            const selectedSeats = document.getElementById('selectedSeats');
+            const seatTotal = document.getElementById('seatTotal');
+            
+            if (bookingData.seats.length === 0) {
+                selectedSeats.textContent = 'None';
+                seatTotal.textContent = '0';
+                document.getElementById('seatNextBtn').style.display = 'none';
+            } else {
+                selectedSeats.textContent = bookingData.seats.join(', ');
+                const total = bookingData.seats.length * 299;
+                seatTotal.textContent = total;
+                document.getElementById('seatNextBtn').style.display = 'block';
+            }
+        }
+
+        function goToBookingInfo() {
+            const bookingSummary = document.getElementById('bookingSummary');
+            const ticketCost = bookingData.seats.length * 299;
+            
+            bookingSummary.innerHTML = `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <p><strong>Name:</strong> ${bookingData.customer.firstName} ${bookingData.customer.lastName}</p>
+                        <p><strong>Movie:</strong> ${bookingData.movie} (${bookingData.language})</p>
+                        <p><strong>Theater:</strong> ${bookingData.theater}</p>
+                        <p><strong>City:</strong> ${bookingData.city}</p>
+                        <p><strong>Seats:</strong> ${bookingData.seats.join(', ')} (${bookingData.seats.length} seats)</p>
+                        <p><strong>Seat Cost:</strong> ₹299 × ${bookingData.seats.length} = ₹${ticketCost}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('ticketCost').textContent = ticketCost;
+            calculateTotal();
+            goToStep('bookingInfo', 7);
+        }
+
+        function calculateTotal() {
+            const ticketCost = bookingData.seats.length * 299;
+            let refreshmentCost = 0;
+            
+            // Clear previous selections if combo is selected
+            const comboCheckbox = document.getElementById('combo');
+            const colaCheckbox = document.getElementById('cocacola');
+            const sandwichCheckbox = document.getElementById('sandwich');
+            
+            if (comboCheckbox.checked) {
+                colaCheckbox.checked = false;
+                sandwichCheckbox.checked = false;
+                refreshmentCost = 130;
+                bookingData.refreshments = ['Combo (Coca Cola + Sandwich)'];
+            } else {
+                bookingData.refreshments = [];
+                if (colaCheckbox.checked) {
+                    refreshmentCost += 60;
+                    bookingData.refreshments.push('Coca Cola');
+                }
+                if (sandwichCheckbox.checked) {
+                    refreshmentCost += 80;
+                    bookingData.refreshments.push('Sandwich');
+                }
+            }
+            
+            // Disable individual items if combo is selected
+            colaCheckbox.disabled = comboCheckbox.checked;
+            sandwichCheckbox.disabled = comboCheckbox.checked;
+            
+            const totalAmount = ticketCost + refreshmentCost;
+            
+            document.getElementById('ticketCost').textContent = ticketCost;
+            document.getElementById('refreshmentCost').textContent = refreshmentCost;
+            document.getElementById('totalAmount').textContent = totalAmount;
+            
+            bookingData.totalAmount = totalAmount;
+        }
+
+        function goToPayment() {
+            document.getElementById('paymentMobile').value = bookingData.customer.mobile;
+            goToStep('paymentSection', 8);
+        }
+
+        function sendPaymentLink() {
+            const mobile = document.getElementById('paymentMobile').value;
+            if (!mobile) {
+                alert('Please enter mobile number');
+                return;
+            }
+            
+            document.getElementById('paymentStep1').style.display = 'none';
+            document.getElementById('paymentStep2').style.display = 'block';
+        }
+
+        function completeBooking() {
+            const transactionId = document.getElementById('transactionId').value;
+            if (!transactionId) {
+                alert('Please enter transaction ID');
+                return;
+            }
+            
+            // Generate booking number
+            const bookingNumber = 'ST' + Date.now().toString().slice(-8);
+            bookingData.bookingNumber = bookingNumber;
+            bookingData.transactionId = transactionId;
+            bookingData.bookingDate = new Date().toLocaleDateString();
+            bookingData.bookingTime = new Date().toLocaleTimeString();
+            
+            // Save booking data to memory (since localStorage is not available)
+            window.currentBooking = bookingData;
+            
+            showBookingConfirmation();
+        }
+
+        function showBookingConfirmation() {
+            document.getElementById('bookingNumber').textContent = bookingData.bookingNumber;
+            
+            const finalBookingInfo = document.getElementById('finalBookingInfo');
+            finalBookingInfo.innerHTML = `
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Booking Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Booking Number:</strong> ${bookingData.bookingNumber}</p>
+                                <p><strong>Name:</strong> ${bookingData.customer.firstName} ${bookingData.customer.lastName}</p>
+                                <p><strong>Email:</strong> ${bookingData.customer.email}</p>
+                                <p><strong>Mobile:</strong> ${bookingData.customer.mobile}</p>
+                                <p><strong>Booking Date:</strong> ${bookingData.bookingDate}</p>
+                                <p><strong>Booking Time:</strong> ${bookingData.bookingTime}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Movie:</strong> ${bookingData.movie} (${bookingData.language})</p>
+                                <p><strong>Theater:</strong> ${bookingData.theater}</p>
+                                <p><strong>City:</strong> ${bookingData.city}</p>
+                                <p><strong>Seats:</strong> ${bookingData.seats.join(', ')}</p>
+                                <p><strong>Refreshments:</strong> ${bookingData.refreshments.length > 0 ? bookingData.refreshments.join(', ') : 'None'}</p>
+                                <p><strong>Total Amount:</strong> ₹${bookingData.totalAmount}</p>
+                                <p><strong>Transaction ID:</strong> ${bookingData.transactionId}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            goToStep('bookingConfirmation', 9);
+        }
+
+        function downloadBooking() {
+            const bookingContent = `
+SHOW TIME - MOVIE TICKET BOOKING
+================================
+
+Booking Number: ${bookingData.bookingNumber}
+Booking Date: ${bookingData.bookingDate}
+Booking Time: ${bookingData.bookingTime}
+
+CUSTOMER DETAILS:
+Name: ${bookingData.customer.firstName} ${bookingData.customer.lastName}
+Email: ${bookingData.customer.email}
+Mobile: ${bookingData.customer.mobile}
+
+MOVIE DETAILS:
+Movie: ${bookingData.movie}
+Language: ${bookingData.language}
+Theater: ${bookingData.theater}
+City: ${bookingData.city}
+Seats: ${bookingData.seats.join(', ')}
+
+PAYMENT DETAILS:
+Ticket Cost: ₹${bookingData.seats.length * 299}
+Refreshments: ${bookingData.refreshments.length > 0 ? bookingData.refreshments.join(', ') : 'None'}
+Refreshment Cost: ₹${bookingData.totalAmount - (bookingData.seats.length * 299)}
+Total Amount: ₹${bookingData.totalAmount}
+Transaction ID: ${bookingData.transactionId}
+
+Thank you for booking with Show Time!
+            `;
+            
+            const element = document.createElement('a');
+            const file = new Blob([bookingContent], {type: 'text/plain'});
+            element.href = URL.createObjectURL(file);
+            element.download = `ShowTime_Booking_${bookingData.bookingNumber}.txt`;
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        function startNewBooking() {
+            // Reset booking data
+            bookingData = {
+                customer: {},
+                city: '',
+                language: '',
+                movie: '',
+                theater: '',
+                seats: [],
+                refreshments: [],
+                totalAmount: 0
+            };
+            
+            // Reset all forms
+            document.getElementById('customerForm').reset();
+            document.querySelectorAll('.city-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline-primary');
+            });
+            
+            // Hide next buttons
+            document.getElementById('cityNextBtn').style.display = 'none';
+            document.getElementById('languageNextBtn').style.display = 'none';
+            document.getElementById('movieNextBtn').style.display = 'none';
+            document.getElementById('theaterNextBtn').style.display = 'none';
+            document.getElementById('seatNextBtn').style.display = 'none';
+            
+            // Reset refreshment checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                cb.disabled = false;
+            });
+            
+            // Go back to first step
+            goToStep('loginForm', 1);
+        }
+
+        // Handle combo checkbox special behavior
+        document.getElementById('combo').addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('cocacola').checked = false;
+                document.getElementById('sandwich').checked = false;
+            }
+            calculateTotal();
+        });
+
+        document.getElementById('cocacola').addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('combo').checked = false;
+            }
+            calculateTotal();
+        });
+
+        document.getElementById('sandwich').addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('combo').checked = false;
+            }
+            calculateTotal();
+        });
+    </script>
+</body>
+</html>
